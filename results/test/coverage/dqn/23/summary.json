@@ -1,0 +1,32 @@
+{
+  "task": "coverage",
+  "split": "test",
+  "method": "dqn",
+  "seed": 23,
+  "model": "gemini-3.5-flash-lite",
+  "status": "complete",
+  "budget": 100,
+  "attempt_cap": 300,
+  "attempts": 100,
+  "evaluations": 100,
+  "initial_score": 0.8419638331227488,
+  "final_score": 0.9796262634332694,
+  "mean_best_score": 0.9768113124449133,
+  "target": 0.9580397531691769,
+  "target_evaluation": 8,
+  "generation_requests": 100,
+  "reported_tokens": 761807,
+  "requests_with_token_counts": 100,
+  "failed_generations": 0,
+  "failed_evaluations": 1,
+  "positive_rewards": 6,
+  "zero_reward_explore_mix_ancestors": 2,
+  "actions": {
+    "default": 77,
+    "explore": 23
+  },
+  "occupied_cells": 9,
+  "code_diversity": 118.58333333333333,
+  "controller_seconds": 0.00432325697329361,
+  "wall_seconds": 244.5247662499969
+}

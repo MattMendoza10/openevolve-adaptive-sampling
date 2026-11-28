@@ -1,0 +1,47 @@
+[
+  {
+    "task": "coverage",
+    "method": "dqn",
+    "runs": 3,
+    "complete_runs": 3,
+    "target_hits": 3,
+    "median_evaluations_on_hits": 3,
+    "mean_evaluations_with_miss_penalty": 4.333333333333333,
+    "mean_final_score": 0.9751320905954433,
+    "failed_generations": 2,
+    "failed_evaluations": 4,
+    "generation_requests": 302,
+    "reported_tokens": 1716895,
+    "mean_wall_seconds": 194.80541933333248
+  },
+  {
+    "task": "coverage",
+    "method": "stagnation",
+    "runs": 3,
+    "complete_runs": 3,
+    "target_hits": 3,
+    "median_evaluations_on_hits": 1,
+    "mean_evaluations_with_miss_penalty": 1.3333333333333333,
+    "mean_final_score": 0.9792446815992751,
+    "failed_generations": 8,
+    "failed_evaluations": 3,
+    "generation_requests": 308,
+    "reported_tokens": 1589390,
+    "mean_wall_seconds": 188.07870026399905
+  },
+  {
+    "task": "coverage",
+    "method": "stock",
+    "runs": 3,
+    "complete_runs": 3,
+    "target_hits": 3,
+    "median_evaluations_on_hits": 3,
+    "mean_evaluations_with_miss_penalty": 5.333333333333333,
+    "mean_final_score": 0.9805373349325762,
+    "failed_generations": 2,
+    "failed_evaluations": 6,
+    "generation_requests": 302,
+    "reported_tokens": 1755863,
+    "mean_wall_seconds": 200.73782499999894
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "budget": 100,
+  "attempt_cap": 300,
+  "tasks": {
+    "coverage": {
+      "target": 0.9580397531691769,
+      "fixed_action": 2,
+      "development_seeds": [
+        11,
+        12
+      ]
+    },
+    "minimize": {
+      "target": 0.7547562734816502,
+      "fixed_action": 0,
+      "development_seeds": [
+        11,
+        12
+      ]
+    }
+  }
+}
