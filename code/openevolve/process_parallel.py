@@ -15,9 +15,8 @@ from dataclasses import asdict, dataclass, fields
 from numbers import Integral
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from openevolve.adaptive_sampling import SAMPLING_MIXES, SamplingExperiment
 from openevolve.config import Config
 from openevolve.database import Program, ProgramDatabase
 from openevolve.selection import IslandSelectionContext, IslandSelector, IslandState
@@ -79,8 +78,6 @@ class SerializableResult:
     token_usage: Optional[Dict[str, Any]] = None
     # "diff" or "full_rewrite": the mode this iteration prompted and parsed with
     evolution_mode: Optional[str] = None
-    generation_requested: bool = False
-    evaluation_started: bool = False
 
 
 EVOLUTION_MODE_DIFF = "diff"
@@ -228,27 +225,44 @@ def _run_iteration_worker(
     return result
 
 
+@dataclass(frozen=True)
+class MutationContext:
+    """Opt-in worker services for a sequential, journaled experiment."""
+
+    config: Config
+    sampler: Any
+    evaluator: Any
+    generate: Callable[[Dict[str, str]], Tuple[Optional[str], Optional[Dict[str, Any]]]]
+    child_id: str
+    model: str
+    source: Optional[str] = None
+
+
 def _run_iteration(
     iteration: int,
     db_snapshot: Dict[str, Any],
     parent_id: str,
     inspiration_ids: List[str],
     evolution_mode: str,
+    *,
+    mutation: Optional[MutationContext] = None,
 ) -> SerializableResult:
     """Run one iteration, prompting and parsing as `evolution_mode` says"""
     diff_based = evolution_mode == EVOLUTION_MODE_DIFF
-    generation_requested = False
-    evaluation_started = False
-    token_usage = None
     try:
         # Lazy initialization
-        _lazy_init_worker_components()
-        _worker_llm_ensemble.reseed(iteration)
+        if mutation is None:
+            _lazy_init_worker_components()
+            _worker_llm_ensemble.reseed(iteration)
+        config = _worker_config if mutation is None else mutation.config
+        sampler = _worker_prompt_sampler if mutation is None else mutation.sampler
+        evaluator = _worker_evaluator if mutation is None else mutation.evaluator
 
         # Reconstruct programs from snapshot
         programs = {pid: Program(**prog_dict) for pid, prog_dict in db_snapshot["programs"].items()}
 
         parent = programs[parent_id]
+        source = parent.code if mutation is None or mutation.source is None else mutation.source
         inspirations = [programs[pid] for pid in inspiration_ids if pid in programs]
 
         # Get parent artifacts if available
@@ -269,29 +283,29 @@ def _run_iteration(
         # Use config values for limits instead of hardcoding
         # Programs for LLM display (includes both top and diverse for inspiration)
         programs_for_prompt = island_programs[
-            : _worker_config.prompt.num_top_programs + _worker_config.prompt.num_diverse_programs
+            : config.prompt.num_top_programs + config.prompt.num_diverse_programs
         ]
         # Best programs only (for previous attempts section, focused on top performers)
-        best_programs_only = island_programs[: _worker_config.prompt.num_top_programs]
+        best_programs_only = island_programs[: config.prompt.num_top_programs]
 
         # Build prompt
-        if _worker_config.prompt.programs_as_changes_description:
+        if config.prompt.programs_as_changes_description:
             parent_changes_desc = (
-                parent.changes_description or _worker_config.prompt.initial_changes_description
+                parent.changes_description or config.prompt.initial_changes_description
             )
             child_changes_desc = parent_changes_desc
         else:
             parent_changes_desc = None
             child_changes_desc = None
 
-        prompt = _worker_prompt_sampler.build_prompt(
-            current_program=parent.code,
-            parent_program=parent.code,
+        prompt = sampler.build_prompt(
+            current_program=source,
+            parent_program=source,
             program_metrics=parent.metrics,
             previous_programs=[p.to_dict() for p in best_programs_only],
             top_programs=[p.to_dict() for p in programs_for_prompt],
             inspirations=[p.to_dict() for p in inspirations],
-            language=_worker_config.language,
+            language=config.language,
             evolution_round=iteration,
             diff_based_evolution=diff_based,
             program_artifacts=parent_artifacts,
@@ -302,6 +316,7 @@ def _run_iteration(
 
         iteration_start = time.time()
         llm_response = None
+        token_usage = None
 
         def _reject(error: str) -> SerializableResult:
             """A failed iteration that still carries what the LLM was asked and answered"""
@@ -315,19 +330,20 @@ def _run_iteration(
                 llm_response=llm_response,
                 parent_id=parent.id,
                 target_island=db_snapshot.get("sampling_island"),
-                generation_requested=generation_requested,
             )
 
         # Generate code modification (sync wrapper for async)
         try:
-            generation_requested = True
-            llm_response = _run_worker_async(
-                _worker_llm_ensemble.generate_with_context(
-                    system_message=prompt["system"],
-                    messages=[{"role": "user", "content": prompt["user"]}],
+            if mutation is not None:
+                llm_response, token_usage = mutation.generate(prompt)
+            else:
+                llm_response = _run_worker_async(
+                    _worker_llm_ensemble.generate_with_context(
+                        system_message=prompt["system"],
+                        messages=[{"role": "user", "content": prompt["user"]}],
+                    )
                 )
-            )
-            token_usage = getattr(_worker_llm_ensemble, "last_usage", None)
+                token_usage = getattr(_worker_llm_ensemble, "last_usage", None)
         except Exception as e:
             logger.error(f"LLM generation failed: {e}")
             return _reject(error=f"LLM generation failed: {str(e)}")
@@ -346,23 +362,23 @@ def _run_iteration(
             )
 
             try:
-                diff_blocks = extract_diffs(llm_response, _worker_config.diff_pattern)
+                diff_blocks = extract_diffs(llm_response, config.diff_pattern)
             except ValueError as exc:
                 return _reject(error=str(exc))
             if not diff_blocks:
                 return _reject(error="No valid diffs found in response")
 
-            if _worker_config.prompt.programs_as_changes_description:
+            if config.prompt.programs_as_changes_description:
                 try:
                     code_blocks, desc_blocks, _unmatched = split_diffs_by_target(
                         diff_blocks,
-                        code_text=parent.code,
+                        code_text=source,
                         changes_description_text=parent_changes_desc,
                     )
                 except Exception as e:
                     return _reject(error=str(e))
 
-                child_code, _ = apply_diff_blocks(parent.code, code_blocks)
+                child_code, _ = apply_diff_blocks(source, code_blocks)
                 child_changes_desc, desc_applied = apply_diff_blocks(
                     parent_changes_desc, desc_blocks
                 )
@@ -379,12 +395,12 @@ def _run_iteration(
 
                 changes_summary = format_diff_summary(
                     code_blocks,
-                    max_line_len=_worker_config.prompt.diff_summary_max_line_len,
-                    max_lines=_worker_config.prompt.diff_summary_max_lines,
+                    max_line_len=config.prompt.diff_summary_max_line_len,
+                    max_lines=config.prompt.diff_summary_max_lines,
                 )
             else:
                 # All diffs applied only to code
-                child_code, applied = apply_diff_blocks(parent.code, diff_blocks)
+                child_code, applied = apply_diff_blocks(source, diff_blocks)
                 if applied == 0:
                     return _reject(
                         error=(
@@ -397,32 +413,32 @@ def _run_iteration(
                         f"Iteration {iteration}: only {applied} of {len(diff_blocks)} "
                         "SEARCH block(s) matched the parent program"
                     )
-                if child_code == parent.code:
+                if child_code == source:
                     return _reject(error="Diff did not change the parent program")
                 changes_summary = format_diff_summary(
                     diff_blocks,
-                    max_line_len=_worker_config.prompt.diff_summary_max_line_len,
-                    max_lines=_worker_config.prompt.diff_summary_max_lines,
+                    max_line_len=config.prompt.diff_summary_max_line_len,
+                    max_lines=config.prompt.diff_summary_max_lines,
                 )
         else:
             from openevolve.utils.code_utils import parse_full_rewrite
 
-            new_code = parse_full_rewrite(llm_response, _worker_config.language)
+            new_code = parse_full_rewrite(llm_response, config.language)
             if not new_code:
                 return _reject(error=f"No valid code found in response")
 
-            if new_code == parent.code:
+            if new_code == source:
                 return _reject(error="Rewrite is identical to the parent program")
 
             child_code = new_code
             changes_summary = "Full rewrite"
 
         # Revert edits made outside the EVOLVE-BLOCK regions if configured
-        if _worker_config.enforce_evolve_blocks:
+        if config.enforce_evolve_blocks:
             from openevolve.utils.code_utils import enforce_evolve_blocks
 
             try:
-                enforced_code = enforce_evolve_blocks(parent.code, child_code)
+                enforced_code = enforce_evolve_blocks(source, child_code)
             except ValueError as exc:
                 return _reject(error=str(exc))
             if enforced_code != child_code:
@@ -430,31 +446,30 @@ def _run_iteration(
                     f"Iteration {iteration}: reverted edits outside the EVOLVE-BLOCK regions"
                 )
                 child_code = enforced_code
-                if child_code == parent.code:
+                if child_code == source:
                     return _reject(error="All edits were outside the EVOLVE-BLOCK regions")
 
         # Check code length
-        if len(child_code) > _worker_config.max_code_length:
+        if len(child_code) > config.max_code_length:
             return _reject(
-                error=f"Generated code exceeds maximum length ({len(child_code)} > {_worker_config.max_code_length})"
+                error=f"Generated code exceeds maximum length ({len(child_code)} > {config.max_code_length})"
             )
 
         # Evaluate the child program
         import uuid
 
-        child_id = str(uuid.uuid4())
-        evaluation_started = True
-        child_metrics = _run_worker_async(_worker_evaluator.evaluate_program(child_code, child_id))
+        child_id = mutation.child_id if mutation is not None else str(uuid.uuid4())
+        child_metrics = _run_worker_async(evaluator.evaluate_program(child_code, child_id))
 
         # Get artifacts
-        artifacts = _worker_evaluator.get_pending_artifacts(child_id)
+        artifacts = evaluator.get_pending_artifacts(child_id)
 
         # Create child program
         child_program = Program(
             id=child_id,
             code=child_code,
             changes_description=child_changes_desc,
-            language=_worker_config.language,
+            language=config.language,
             parent_id=parent.id,
             generation=parent.generation + 1,
             metrics=child_metrics,
@@ -465,7 +480,7 @@ def _run_iteration(
                 "island": parent_island,
                 "token_usage": token_usage,
                 "evolution_mode": evolution_mode,
-                "llm_model": getattr(_worker_llm_ensemble, "last_model", None),
+                "llm_model": mutation.model if mutation is not None else getattr(_worker_llm_ensemble, "last_model", None),
             },
         )
 
@@ -484,19 +499,11 @@ def _run_iteration(
             iteration=iteration,
             target_island=target_island,
             token_usage=token_usage,
-            generation_requested=generation_requested,
-            evaluation_started=evaluation_started,
         )
 
     except Exception as e:
         logger.exception(f"Error in worker iteration {iteration}")
-        return SerializableResult(
-            error=str(e),
-            iteration=iteration,
-            generation_requested=generation_requested,
-            evaluation_started=evaluation_started,
-            token_usage=token_usage,
-        )
+        return SerializableResult(error=str(e), iteration=iteration)
 
 
 def _wait_for_processes(processes: tuple[mp.Process, ...], timeout: float) -> list[mp.Process]:
@@ -565,7 +572,6 @@ class ProcessParallelController:
         evolution_tracer=None,
         file_suffix: str = ".py",
         island_selector: Optional[IslandSelector] = None,
-        sampling_experiment: Optional[SamplingExperiment] = None,
     ):
         self.config = config
         self.evaluation_file = evaluation_file
@@ -573,7 +579,6 @@ class ProcessParallelController:
         self.evolution_tracer = evolution_tracer
         self.file_suffix = file_suffix
         self.island_selector = island_selector
-        self.sampling_experiment = sampling_experiment
 
         self.executor: Optional[ProcessPoolExecutor] = None
         self.shutdown_event = mp.Event()
@@ -761,14 +766,6 @@ class ProcessParallelController:
         if not self.executor:
             raise RuntimeError("Process pool not started")
 
-        experiment = self.sampling_experiment
-        if experiment is not None:
-            if self.num_workers != 1 or self.num_islands != 1 or self.island_selector is not None:
-                raise ValueError("Sampling experiments require one worker and one island")
-            if target_score is not None or self.config.early_stopping_patience is not None:
-                raise ValueError("Sampling experiments require target and early stopping disabled")
-            experiment.start(self.database)
-
         total_iterations = start_iteration + max_iterations
 
         logger.info(
@@ -779,7 +776,7 @@ class ProcessParallelController:
         # Track pending futures by island to maintain distribution
         pending_futures: Dict[int, Future] = {}
         island_pending: Dict[int, List[int]] = {i: [] for i in range(self.num_islands)}
-        batch_size = min(1 if experiment is not None else self.num_workers * 2, max_iterations)
+        batch_size = min(self.num_workers * 2, max_iterations)
 
         # Submit initial batch - distribute across islands
         batch_per_island = max(1, batch_size // self.num_islands) if batch_size > 0 else 0
@@ -855,9 +852,6 @@ class ProcessParallelController:
 
             # Process completed result
             future = pending_futures.pop(completed_iteration)
-            result = None
-            iteration_error = None
-            admitted = False
 
             try:
                 # Use evaluator timeout + buffer to gracefully handle stuck processes
@@ -876,7 +870,6 @@ class ProcessParallelController:
                     token_str = f" | tokens: {tt} (prompt: {pt}, completion: {ct})"
 
                 if result.error:
-                    iteration_error = result.error
                     self.last_iteration_error = result.error
                     mode_str = f" [{result.evolution_mode}]" if result.evolution_mode else ""
                     logger.warning(
@@ -910,7 +903,6 @@ class ProcessParallelController:
                     )
                     if admitted_id is None:
                         raise _CandidateRejected(child_program.id)
-                    admitted = True
 
                     # Store artifacts
                     if result.artifacts:
@@ -1128,7 +1120,6 @@ class ProcessParallelController:
                 if getattr(e, "_openevolve_strategy_error", False):
                     raise
                 self.last_iteration_error = f"Iteration timed out after {timeout_seconds}s"
-                iteration_error = self.last_iteration_error
                 logger.error(
                     f"⏰ Iteration {completed_iteration} timed out after {timeout_seconds}s "
                     f"(evaluator timeout: {self.config.evaluator.timeout}s + 30s buffer). "
@@ -1144,7 +1135,6 @@ class ProcessParallelController:
                 if getattr(e, "_openevolve_strategy_error", False):
                     raise
                 self.last_iteration_error = str(e)
-                iteration_error = self.last_iteration_error
                 logger.error(f"Error processing result from iteration {completed_iteration}: {e}")
                 if self.evolution_tracer:
                     self.evolution_tracer.log_failure(
@@ -1152,22 +1142,6 @@ class ProcessParallelController:
                     )
 
             completed_iterations += 1
-            if experiment is not None:
-                state, action, parent_id, controller_seconds = self._sampling_decision
-                experiment.observe(
-                    self.database,
-                    iteration=completed_iteration,
-                    state=state,
-                    action=action,
-                    parent_id=parent_id,
-                    result=result,
-                    admitted=admitted,
-                    error=iteration_error,
-                    controller_seconds=controller_seconds,
-                    last_attempt=completed_iterations >= max_iterations,
-                )
-                if experiment.evaluations >= experiment.evaluation_budget:
-                    break
 
             # Remove completed iteration from island tracking
             for island_id, iteration_list in island_pending.items():
@@ -1250,18 +1224,9 @@ class ProcessParallelController:
             # Inspirations are the diverse/creative examples; size them by
             # num_diverse_programs (not num_top_programs) so the config parameter
             # actually controls the inspiration count (GitHub issue #452).
-            sampling_options = {}
-            if self.sampling_experiment is not None:
-                started = time.perf_counter()
-                state, action = self.sampling_experiment.choose(self.database)
-                controller_seconds = time.perf_counter() - started
-                if action is not None:
-                    sampling_options["sampling_ratios"] = SAMPLING_MIXES[action]
-
             parent, inspirations = self.database.sample_from_island(
                 island_id=target_island,
                 num_inspirations=self.config.prompt.num_diverse_programs,
-                **sampling_options,
             )
 
             # Create database snapshot
@@ -1276,13 +1241,9 @@ class ProcessParallelController:
                 parent.id,
                 [insp.id for insp in inspirations],
             )
-            if self.sampling_experiment is not None:
-                self._sampling_decision = state, action, parent.id, controller_seconds
 
             return future
 
         except Exception as e:
-            if self.sampling_experiment is not None:
-                raise
             logger.error(f"Error submitting iteration {iteration}: {e}")
             return None

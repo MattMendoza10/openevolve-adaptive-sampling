@@ -12,7 +12,6 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
-from openevolve.adaptive_sampling import SamplingExperiment
 from openevolve.config import Config, load_config
 from openevolve.database import Program, ProgramDatabase
 from openevolve.evaluator import Evaluator
@@ -56,12 +55,10 @@ class OpenEvolve:
         output_dir: Optional[str] = None,
         island_selector: Optional[IslandSelector] = None,
         population_strategy: Optional[PopulationStrategy] = None,
-        sampling_experiment: Optional[SamplingExperiment] = None,
     ):
         # Load configuration (loaded in main_async)
         self.config = config
         self.island_selector = island_selector
-        self.sampling_experiment = sampling_experiment
         # A Config built in code never passes through Config.from_dict, so validate here too
         self.config.validate_evolution_mode()
         self.config.resolve_system_message()
@@ -331,8 +328,6 @@ class OpenEvolve:
         max_iterations = self.config.max_iterations if iterations is None else iterations
         # Determine starting iteration
         start_iteration = 0
-        if checkpoint_path and self.sampling_experiment is not None:
-            raise ValueError("Sampling experiments must start from the initial program")
         if checkpoint_path and os.path.exists(checkpoint_path):
             self._load_checkpoint(checkpoint_path)
             start_iteration = self.database.last_iteration + 1
@@ -391,7 +386,6 @@ class OpenEvolve:
                 self.evolution_tracer,
                 file_suffix=self.config.file_suffix,
                 island_selector=self.island_selector,
-                sampling_experiment=self.sampling_experiment,
             )
 
             # Set up signal handlers for graceful shutdown
@@ -596,8 +590,6 @@ class OpenEvolve:
         # Note: start_iteration here is the evolution start (1 for fresh start, not 0)
         # max_iterations is the number of evolution iterations to run
         final_iteration = start_iteration + max_iterations - 1
-        if self.sampling_experiment is not None:
-            final_iteration = start_iteration + self.parallel_controller.completed_iterations - 1
         if final_iteration > 0 and final_iteration % self.config.checkpoint_interval == 0:
             self._save_checkpoint(final_iteration)
 

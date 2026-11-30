@@ -568,12 +568,7 @@ class ProgramDatabase:
         """
         return self.programs.get(program_id)
 
-    def sample(
-        self,
-        num_inspirations: Optional[int] = None,
-        *,
-        sampling_ratios: Optional[Tuple[float, float]] = None,
-    ) -> Tuple[Program, List[Program]]:
+    def sample(self, num_inspirations: Optional[int] = None) -> Tuple[Program, List[Program]]:
         """
         Sample a program and inspirations for the next evolution step
 
@@ -584,11 +579,7 @@ class ProgramDatabase:
             Tuple of (parent_program, inspiration_programs)
         """
         # Select parent program
-        parent = (
-            self._sample_parent()
-            if sampling_ratios is None
-            else self._sample_parent(sampling_ratios)
-        )
+        parent = self._sample_parent()
 
         # Select inspirations
         if num_inspirations is None:
@@ -599,11 +590,7 @@ class ProgramDatabase:
         return parent, inspirations
 
     def sample_from_island(
-        self,
-        island_id: int,
-        num_inspirations: Optional[int] = None,
-        *,
-        sampling_ratios: Optional[Tuple[float, float]] = None,
+        self, island_id: int, num_inspirations: Optional[int] = None
     ) -> Tuple[Program, List[Program]]:
         """
         Sample a program and inspirations from a specific island without modifying current_island
@@ -630,23 +617,17 @@ class ProgramDatabase:
         if not island_programs:
             # Island is empty, fall back to sampling from all programs
             logger.debug(f"Island {island_id} is empty, sampling from all programs")
-            if sampling_ratios is None:
-                return self.sample(num_inspirations)
-            return self.sample(num_inspirations, sampling_ratios=sampling_ratios)
+            return self.sample(num_inspirations)
 
         # Use exploration_ratio and exploitation_ratio to decide sampling strategy
         # This matches the logic in _sample_parent() for consistent behavior
-        exploration, exploitation = sampling_ratios or (
-            self.config.exploration_ratio,
-            self.config.exploitation_ratio,
-        )
         rand_val = random.random()
 
-        if rand_val < exploration:
+        if rand_val < self.config.exploration_ratio:
             # EXPLORATION: Sample randomly from island (diverse sampling)
             parent = self._sample_from_island_random(island_id)
             sampling_mode = "exploration"
-        elif rand_val < exploration + exploitation:
+        elif rand_val < self.config.exploration_ratio + self.config.exploitation_ratio:
             # EXPLOITATION: Sample from archive (elite programs)
             parent = self._sample_from_archive_for_island(island_id)
             sampling_mode = "exploitation"
@@ -1513,7 +1494,7 @@ class ProgramDatabase:
                     f"Island {island_idx}: New best program {program.id} replaces {old_id}"
                 )
 
-    def _sample_parent(self, sampling_ratios: Optional[Tuple[float, float]] = None) -> Program:
+    def _sample_parent(self) -> Program:
         """
         Sample a parent program from the current island for the next evolution step
 
@@ -1521,16 +1502,12 @@ class ProgramDatabase:
             Parent program from current island
         """
         # Use exploration_ratio and exploitation_ratio to decide sampling strategy
-        exploration, exploitation = sampling_ratios or (
-            self.config.exploration_ratio,
-            self.config.exploitation_ratio,
-        )
         rand_val = random.random()
 
-        if rand_val < exploration:
+        if rand_val < self.config.exploration_ratio:
             # EXPLORATION: Sample from current island (diverse sampling)
             return self._sample_exploration_parent()
-        elif rand_val < exploration + exploitation:
+        elif rand_val < self.config.exploration_ratio + self.config.exploitation_ratio:
             # EXPLOITATION: Sample from archive (elite programs)
             return self._sample_exploitation_parent()
         else:

@@ -1,0 +1,22 @@
+{
+  "profile": "offline-full-budget-mock",
+  "slots": 360,
+  "runs": 9,
+  "statuses": {
+    "valid": 360
+  },
+  "unconfirmed_reservations": 0,
+  "elapsed_seconds": 23.454465866088867,
+  "heldout_valid": 9,
+  "winner_lock_preceded_holdout": true,
+  "transport": "simulated",
+  "actual_api_calls": 0,
+  "simulated_response_ids": 360,
+  "simulated_token_usage": {
+    "prompt_tokens": 432000,
+    "completion_tokens": 414000,
+    "total_tokens": 846000
+  },
+  "simulated_estimated_usd": "1.164600",
+  "restart_after_slot": 180
+}

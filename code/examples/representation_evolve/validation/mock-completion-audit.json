@@ -1,0 +1,15 @@
+{
+  "profile": "offline-mock",
+  "slots": 12,
+  "runs": 3,
+  "statuses": {
+    "valid": 12
+  },
+  "unconfirmed_reservations": 0,
+  "provider_ids": 0,
+  "token_usage": {},
+  "estimated_usd": "0",
+  "elapsed_seconds": 1.0094678401947021,
+  "heldout_valid": 3,
+  "winner_lock_preceded_holdout": true
+}

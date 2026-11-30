@@ -1,0 +1,4 @@
+seed,arm,heldout,heldout_valid,search,winner_generation,max_admitted_generation,coverage_cells,validity_rate,improvement_rate,switches_on_choice_attempts
+1901,adaptive,0.5745887049371273,True,0.5588142409624249,1,2,4,1,0.5,3
+1901,random,0.5745887049371273,True,0.5588142409624249,2,2,5,1,0.75,2
+1901,standard,0.5745887049371273,True,0.5588142409624249,2,2,4,1,0.75,0

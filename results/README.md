@@ -1,9 +1,13 @@
-# Saved results
+# Experimental records
 
-- `dev/` contains 12 completed runs used to compare fixed mixes and set the targets. Each development task used two run seeds.
-- `calibration.json` records the chosen targets and fixed mixes.
-- `test/coverage/` contains nine completed held-out runs, covering stock OpenEvolve, the stagnation rule, and DQN for seeds 21, 22, and 23. Each run used 100 candidate evaluations. An interrupted exploratory run falls outside this matched comparison.
-- `simulator-diagnostics.json` records simulator checks for the frozen policies. The simulator scores use a different objective from the live task.
-- `figures/` contains figures exported from these results.
+Use the [offline quick start](../README.md#install-and-verify-offline) to verify checksums and extract these archives beneath `code/`. The repository deliberately stores packed journals so browsing the published tree does not require thousands of small files.
 
-The run summaries and traces retain measurements, mix choices, and program lineage identifiers. Prompts, generated programs, environment settings, private logs, and credentials are outside this result export. Run new live experiments in a separate directory.
+| Archive | Runs and contents | Regenerated output |
+| --- | --- | --- |
+| `experiments-1-3.tar.gz` | `results/representation-evolve/stage1-pilot`, `stage2-selection`, `stage3-adaptive`. Original fixed-parent mutation journals, evaluation traces, prepared variants, saved analyses, and sealed protocols where applicable. | Experiment 1 gain tables and parent contrasts; Experiment 2 choices, performance, parent contrasts and plots; Experiment 3 paired contrasts, allocations and plots. |
+| `experiment-4.tar.gz` | `results/representation-evolve/stage4-frozen`. Full live evolutionary mutation journal, locked winners, held-out results, and frozen protocol. | Completion audit, per-run and paired tables, search trajectories, eligibility and lineage figures. |
+| `experiment-5.tar.gz` | `results/representation-evolve-circle-packing/live`. Full circle-packing journal, locked winners, certified geometry and frozen protocol. | Completion audit, per-run and paired tables, certified trajectories and layouts. |
+
+The archives preserve sealed files, original bytes and timestamps needed by the audits. Historical metadata inside some records includes capture-machine paths. The reproduction entry points resolve the archived inputs relative to this checkout. Temporary process logs, locks, and PIDs are outside the active package. The separate [figures](figures/) are original vector outputs selected for quick browsing.
+
+The [Experiment 5 companion summary](experiment-5.md) describes first feasibility and subsequent certified gains, with the [per-run CSV](packing-feasibility-by-run.csv) and [paired sensitivity CSV](packing-paired-sensitivity.csv).

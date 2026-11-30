@@ -1,0 +1,7 @@
+arm,parent_generation,attempts,explicit_eligible,explicit_inapplicable,forced_original,modular_eligible,modular_inapplicable,original_eligible,selected_explicit,selected_modular,selected_original
+adaptive,0,2,2,0,0,2,0,2,2,0,0
+adaptive,1,2,0,2,0,2,0,2,0,1,1
+random,0,2,2,0,0,2,0,2,1,1,0
+random,1,2,1,1,0,1,1,2,0,0,2
+standard,0,2,0,0,2,0,0,2,0,0,2
+standard,1,2,0,0,2,0,0,2,0,0,2

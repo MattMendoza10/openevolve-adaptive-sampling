@@ -10,7 +10,9 @@ dist/
 ~$*
 .env
 .env.*
-*.pem
+!.env.example
 *.key
+*.pem
 live-runs/
+code/results/
 openevolve_output/

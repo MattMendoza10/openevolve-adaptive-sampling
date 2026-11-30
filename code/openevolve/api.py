@@ -13,7 +13,6 @@ from typing import Union, Callable, Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
 from pathlib import Path
 
-from openevolve.adaptive_sampling import SamplingExperiment
 from openevolve.controller import OpenEvolve
 from openevolve.config import Config, load_config, LLMModelConfig
 from openevolve.database import Program
@@ -46,7 +45,6 @@ def run_evolution(
     checkpoint_path: Optional[str] = None,
     island_selector: Optional[IslandSelector] = None,
     population_strategy: Optional[PopulationStrategy] = None,
-    sampling_experiment: Optional[SamplingExperiment] = None,
 ) -> EvolutionResult:
     """
     Run evolution with flexible inputs - the main library API
@@ -70,8 +68,6 @@ def run_evolution(
             IslandSelectionContext. When omitted, the existing balanced scheduling is used.
         population_strategy: Optional PopulationStrategy with decision hooks for
             admission, cell replacement, archive membership, eviction, and migration.
-        sampling_experiment: Optional serial parent-sampling policy and candidate budget.
-            When set, iterations is the generation attempt cap.
 
     Returns:
         EvolutionResult with best program and metrics
@@ -117,7 +113,6 @@ def run_evolution(
             checkpoint_path,
             island_selector,
             population_strategy=population_strategy,
-            sampling_experiment=sampling_experiment,
         )
     )
 
@@ -133,7 +128,6 @@ async def _run_evolution_async(
     checkpoint_path: Optional[str] = None,
     island_selector: Optional[IslandSelector] = None,
     population_strategy: Optional[PopulationStrategy] = None,
-    sampling_experiment: Optional[SamplingExperiment] = None,
 ) -> EvolutionResult:
     """Async implementation of run_evolution"""
 
@@ -189,7 +183,6 @@ async def _run_evolution_async(
             output_dir=actual_output_dir,
             island_selector=island_selector,
             population_strategy=population_strategy,
-            sampling_experiment=sampling_experiment,
         )
 
         best_program = await controller.run(iterations=iterations,target_score=target_score,checkpoint_path=checkpoint_path)

@@ -1,0 +1,315 @@
+{
+  "fixed-exploit-11": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/fixed-exploit/11/best/best_program.py",
+    "sha256": "bd2d983166a7557603f24ad1db974ec2bb80cc65fe619b38b780a17ed07743f0",
+    "archived": {
+      "id": "540eaaff-045a-4567-a158-041e4bd05ef4",
+      "generation": 4,
+      "iteration": 67,
+      "timestamp": 1795903235.271861,
+      "parent_id": "0b6719be-3e94-4f0c-b7a7-eaec720fb627",
+      "metrics": {
+        "combined_score": 0.7434326008787132
+      },
+      "language": "python",
+      "saved_at": 1795903302.68837
+    },
+    "strategy": "25-point stratified grid, basin sampling and Gaussian refinement",
+    "lineage": [
+      {
+        "id": "540eaaff-045a-4567-a158-041e4bd05ef4",
+        "parent_id": "0b6719be-3e94-4f0c-b7a7-eaec720fb627",
+        "iteration": 67,
+        "evaluation": 67,
+        "fitness": 0.7434326008787132
+      },
+      {
+        "id": "0b6719be-3e94-4f0c-b7a7-eaec720fb627",
+        "parent_id": "00513030-9349-4530-825d-ebb384ba3525",
+        "iteration": 37,
+        "evaluation": 37,
+        "fitness": 0.5621283719038731
+      },
+      {
+        "id": "00513030-9349-4530-825d-ebb384ba3525",
+        "parent_id": "85f8b39a-5a4f-48a1-9197-98b8ceab0446",
+        "iteration": 11,
+        "evaluation": 11,
+        "fitness": 0.5541857104894475
+      },
+      {
+        "id": "85f8b39a-5a4f-48a1-9197-98b8ceab0446",
+        "parent_id": "5dd2a621-88d4-400c-a9ca-fe9ed04646c0",
+        "iteration": 4,
+        "evaluation": 4,
+        "fitness": 0.5492674161906347
+      },
+      {
+        "id": "5dd2a621-88d4-400c-a9ca-fe9ed04646c0"
+      }
+    ],
+    "search_fitness": 0.4934449451731854
+  },
+  "fixed-exploit-12": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/fixed-exploit/12/best/best_program.py",
+    "sha256": "1a64d1d7322af3426a84d30bde8c3d26eeb917b4b9f5ec03a0d6f755bcc74d95",
+    "archived": {
+      "id": "dcad6c31-ff4a-4f11-a919-5b311b583a74",
+      "generation": 2,
+      "iteration": 46,
+      "timestamp": 1795903386.529949,
+      "parent_id": "4c2a34bf-8c9f-44b8-9074-74c50b4ea87c",
+      "metrics": {
+        "combined_score": 0.9740697089535354
+      },
+      "language": "python",
+      "saved_at": 1795903485.8632371
+    },
+    "strategy": "36-point jittered grid, cached probes and elite cycling",
+    "lineage": [
+      {
+        "id": "dcad6c31-ff4a-4f11-a919-5b311b583a74",
+        "parent_id": "4c2a34bf-8c9f-44b8-9074-74c50b4ea87c",
+        "iteration": 46,
+        "evaluation": 46,
+        "fitness": 0.9740697089535354
+      },
+      {
+        "id": "4c2a34bf-8c9f-44b8-9074-74c50b4ea87c",
+        "parent_id": "c6b8314a-5186-438a-82d0-cef60e5452ce",
+        "iteration": 15,
+        "evaluation": 15,
+        "fitness": 0.7055870592049189
+      },
+      {
+        "id": "c6b8314a-5186-438a-82d0-cef60e5452ce"
+      }
+    ],
+    "search_fitness": 0.5974869381113653
+  },
+  "fixed-explore-11": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/fixed-explore/11/best/best_program.py",
+    "sha256": "92afddaecaae7d8454f0ed8ede1028500739a2a30d827d04f1b630d847856274",
+    "archived": {
+      "id": "2864c65c-6798-4d4c-a65b-5fdc971e4b6e",
+      "generation": 5,
+      "iteration": 77,
+      "timestamp": 1795903614.355346,
+      "parent_id": "982abf52-7131-4616-8938-10e64bad593e",
+      "metrics": {
+        "combined_score": 0.6292973770957646
+      },
+      "language": "python",
+      "saved_at": 1795903649.605382
+    },
+    "strategy": "36-point regular grid and adaptive directional search",
+    "lineage": [
+      {
+        "id": "2864c65c-6798-4d4c-a65b-5fdc971e4b6e",
+        "parent_id": "982abf52-7131-4616-8938-10e64bad593e",
+        "iteration": 77,
+        "evaluation": 77,
+        "fitness": 0.6292973770957646
+      },
+      {
+        "id": "982abf52-7131-4616-8938-10e64bad593e",
+        "parent_id": "43f91b64-9184-4ed3-9584-5f08fe6b527c",
+        "iteration": 70,
+        "evaluation": 70,
+        "fitness": 0.5456421731794514
+      },
+      {
+        "id": "43f91b64-9184-4ed3-9584-5f08fe6b527c",
+        "parent_id": "08b0dfe2-1d01-4487-b9ae-dc00a452e06c",
+        "iteration": 20,
+        "evaluation": 20,
+        "fitness": 0.5038291342498946
+      },
+      {
+        "id": "08b0dfe2-1d01-4487-b9ae-dc00a452e06c",
+        "parent_id": "ae343a56-9929-4883-88d3-9e6131400746",
+        "iteration": 5,
+        "evaluation": 5,
+        "fitness": 0.44040108027745445
+      },
+      {
+        "id": "ae343a56-9929-4883-88d3-9e6131400746",
+        "parent_id": "52b2d7d8-4c22-445f-9460-45c17f6115e9",
+        "iteration": 1,
+        "evaluation": 1,
+        "fitness": null
+      },
+      {
+        "id": "52b2d7d8-4c22-445f-9460-45c17f6115e9"
+      }
+    ],
+    "search_fitness": 0.5042265671630848
+  },
+  "fixed-explore-12": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/fixed-explore/12/best/best_program.py",
+    "sha256": "95acdb3b3134eaa14782098a69049625667dc936b85e29f3fea898a38822857d",
+    "archived": {
+      "id": "1351e7eb-1136-4692-adc3-f92916311a20",
+      "generation": 5,
+      "iteration": 78,
+      "timestamp": 1795903840.160178,
+      "parent_id": "f84a6ef6-b7d3-4adc-873f-36b43b5f8544",
+      "metrics": {
+        "combined_score": 0.8411699704962033
+      },
+      "language": "python",
+      "saved_at": 1795903893.312929
+    },
+    "strategy": "36-point jittered grid and allocated Gaussian search across separated basins",
+    "lineage": [
+      {
+        "id": "1351e7eb-1136-4692-adc3-f92916311a20",
+        "parent_id": "f84a6ef6-b7d3-4adc-873f-36b43b5f8544",
+        "iteration": 78,
+        "evaluation": 78,
+        "fitness": 0.8411699704962033
+      },
+      {
+        "id": "f84a6ef6-b7d3-4adc-873f-36b43b5f8544",
+        "parent_id": "cdcbcada-16d0-4605-98a7-1bdd6d04ba89",
+        "iteration": 47,
+        "evaluation": 47,
+        "fitness": 0.7214093596003348
+      },
+      {
+        "id": "cdcbcada-16d0-4605-98a7-1bdd6d04ba89",
+        "parent_id": "e70fb1de-13ff-405e-87d9-7c36c44f1733",
+        "iteration": 13,
+        "evaluation": 13,
+        "fitness": 0.6955607712153943
+      },
+      {
+        "id": "e70fb1de-13ff-405e-87d9-7c36c44f1733",
+        "parent_id": "8c07c22b-2981-4798-ab7e-c01ed06a62d5",
+        "iteration": 8,
+        "evaluation": 8,
+        "fitness": 0.5816713223770336
+      },
+      {
+        "id": "8c07c22b-2981-4798-ab7e-c01ed06a62d5",
+        "parent_id": "76d43dae-52a3-4446-bb4e-84b67cc26358",
+        "iteration": 1,
+        "evaluation": 1,
+        "fitness": null
+      },
+      {
+        "id": "76d43dae-52a3-4446-bb4e-84b67cc26358"
+      }
+    ],
+    "search_fitness": 0.5352454133548157
+  },
+  "stock-11": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/stock/11/best/best_program.py",
+    "sha256": "3d9712faf1ba55521b2620ac11cd83562f0c986f8bef8db2ae4f424de879cc83",
+    "archived": {
+      "id": "6d4a38ca-8d96-407f-b028-08cf8f0f04cb",
+      "generation": 7,
+      "iteration": 15,
+      "timestamp": 1795902772.021128,
+      "parent_id": "a0b4ad9d-5af6-416a-b2b7-89c689ebd4dd",
+      "metrics": {
+        "combined_score": 0.7586815579915659
+      },
+      "language": "python",
+      "saved_at": 1795902952.867564
+    },
+    "strategy": "32-point stratified grid and radial search at two radii",
+    "lineage": [
+      {
+        "id": "6d4a38ca-8d96-407f-b028-08cf8f0f04cb",
+        "parent_id": "a0b4ad9d-5af6-416a-b2b7-89c689ebd4dd",
+        "iteration": 15,
+        "evaluation": 15,
+        "fitness": 0.7586815579915659
+      },
+      {
+        "id": "a0b4ad9d-5af6-416a-b2b7-89c689ebd4dd",
+        "parent_id": "377b5c9e-2460-420b-835d-646ceb93b595",
+        "iteration": 12,
+        "evaluation": 12,
+        "fitness": 0.5598791543357081
+      },
+      {
+        "id": "377b5c9e-2460-420b-835d-646ceb93b595",
+        "parent_id": "e600c180-30fb-4891-8b54-50b9d2473c89",
+        "iteration": 6,
+        "evaluation": 6,
+        "fitness": 0.47287000857918376
+      },
+      {
+        "id": "e600c180-30fb-4891-8b54-50b9d2473c89",
+        "parent_id": "3d19fd71-e56c-4200-9c8a-8438cfccf115",
+        "iteration": 4,
+        "evaluation": 4,
+        "fitness": 0.5324192639363239
+      },
+      {
+        "id": "3d19fd71-e56c-4200-9c8a-8438cfccf115",
+        "parent_id": "c96081f6-eaca-4f8c-bd84-e5c354db30a3",
+        "iteration": 3,
+        "evaluation": 3,
+        "fitness": 0.5129323294840513
+      },
+      {
+        "id": "c96081f6-eaca-4f8c-bd84-e5c354db30a3",
+        "parent_id": "50c694ac-e0c6-442d-8167-7ec514394a02",
+        "iteration": 2,
+        "evaluation": 2,
+        "fitness": 0.6740614079066398
+      },
+      {
+        "id": "50c694ac-e0c6-442d-8167-7ec514394a02",
+        "parent_id": "2c11701f-b746-4038-8abe-c52ed6e9089f",
+        "iteration": 1,
+        "evaluation": 1,
+        "fitness": null
+      },
+      {
+        "id": "2c11701f-b746-4038-8abe-c52ed6e9089f"
+      }
+    ],
+    "search_fitness": 0.6200641252317227
+  },
+  "stock-12": {
+    "source": "gemini-study-100.WjX1iS/dev/minimize/stock/12/best/best_program.py",
+    "sha256": "cf30511302263d251cdacbbf927102b3082715e3ed9236e9490533fffd005d62",
+    "archived": {
+      "id": "abb5b804-1a80-4c83-a9af-cb8c26ef8ecd",
+      "generation": 2,
+      "iteration": 7,
+      "timestamp": 1795902964.03152,
+      "parent_id": "18026e4e-d937-41f1-93e4-04a3892d0b85",
+      "metrics": {
+        "combined_score": 0.7508309889717344
+      },
+      "language": "python",
+      "saved_at": 1795903106.59627
+    },
+    "strategy": "36-point jittered grid and decaying random radial steps",
+    "lineage": [
+      {
+        "id": "abb5b804-1a80-4c83-a9af-cb8c26ef8ecd",
+        "parent_id": "18026e4e-d937-41f1-93e4-04a3892d0b85",
+        "iteration": 7,
+        "evaluation": 7,
+        "fitness": 0.7508309889717344
+      },
+      {
+        "id": "18026e4e-d937-41f1-93e4-04a3892d0b85",
+        "parent_id": "eb49cb48-499a-4374-8a6e-a56d744ffa5b",
+        "iteration": 1,
+        "evaluation": 1,
+        "fitness": 0.48763909195562477
+      },
+      {
+        "id": "eb49cb48-499a-4374-8a6e-a56d744ffa5b"
+      }
+    ],
+    "search_fitness": 0.6124853445887196
+  }
+}

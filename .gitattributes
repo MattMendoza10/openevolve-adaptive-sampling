@@ -1,0 +1,4 @@
+*.pdf binary
+*.tar.gz binary
+*.csv -text whitespace=blank-at-eof,cr-at-eol
+code/examples/representation_evolve/parents/*.py -text whitespace=-blank-at-eol
