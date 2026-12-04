@@ -17,8 +17,8 @@ Parent → source variants → behavior checks → choose form → Gemini rewrit
 Hand-written AST-guided rules generate three forms. Original keeps the source as stored. Modular extracts a supported placement or sampling loop into a helper. Explicit expands nested clamps into intermediate assignments. In a saved minimization parent, the original expression `max(-5, min(5, bx + dx))` becomes `upper_limited_1 = min(5, bx + dx)` followed by `clipped_1 = max(-5, upper_limited_1)`. The modular version moves the initial grid into `sample_initial_grid()`. Empirical fixture checks establish the observed equivalence. [Saved forms and implementation](code/examples/representation_evolve/)
 
 - **Empirical Representation Selection (ERS)** tries each form three times, then commits 21 attempts to the form with the highest observed average positive fitness gain.
-- **Adaptive Empirical Representation Selection (A-ERS)** starts with the same nine probes and updates the choice after each attempt. Form *i* receives score `mean_positive_gain(i) + 0.02 × sqrt(ln(t) / n_i)`. Here *t* is the total previous attempts and *nᵢ* is the number using form *i*. The bonus favors forms with fewer trials.
-- **Experiments 1–3** use fixed parents. **Experiments 4–5** allow admitted offspring to become parents in OpenEvolve’s MAP-Elites archive. Live adaptive selection pools outcomes across changing parents, uses only currently eligible forms, and excludes forced original-only attempts from the UCB counts.
+- **Adaptive Empirical Representation Selection (A-ERS)** starts with nine probes and updates the choice after each attempt. Form *i* receives score `mean_positive_gain(i) + 0.02 × sqrt(ln(t) / n_i)`. Here *t* is the total previous attempts and *nᵢ* is the number using form *i*. The bonus favors forms with fewer trials.
+- **Experiments 1–3 and 6** use fixed parents. **Experiments 4–5** allow admitted offspring to become parents in OpenEvolve’s MAP-Elites archive. Live adaptive selection pools outcomes across changing parents, uses only currently eligible forms, and excludes forced original-only attempts from the UCB counts.
 
 ## Results
 
@@ -29,7 +29,21 @@ Hand-written AST-guided rules generate three forms. Original keeps the source as
 | 3 · Can adaptation help? | 540 | A-ERS averaged **5.21%** higher held-out fitness than historical ERS (0.61729 versus 0.58674). The parent-paired 95% bootstrap interval was [0.00471, 0.05348] in fitness units. Its search lead preceded adaptation. [Paired figure](results/figures/stage3-paired-and-postprobe.pdf) |
 | 4 · Does it help in live evolution? | 360 | Adaptive finished **5.56% below random** on held-out fitness. Standard, random, and adaptive averaged 0.54606, 0.53388, and 0.50420. [Paired figure](results/figures/stage4-evolution.pdf) |
 | 5 · Does it transfer to circle packing? | 180 | Adaptive averaged **+13.72%** versus standard and **+10.72%** versus random. The paired intervals crossed zero. All nine runs yielded certified layouts. [Performance](results/figures/stage5-packing-performance.pdf) · [Layouts](results/figures/stage5-certified-layouts.pdf) |
-| **Total** | **3,420** | Five completed live experiments across two benchmarks. |
+| 6 · Does adaptation help after identical probes? | 918 | A-ERS averaged **7.02%** higher final held-out fitness than paired ERS (0.60322 versus 0.56367). The paired difference was +0.03955, with a 95% parent-level bootstrap interval of [0.00021, 0.07518]. |
+| **Total** | **4,338** | Six completed live experiments across two benchmarks. Shared probes in Experiment 6 count once. |
+
+### Experiment 6 · Shared probes, paired continuations
+
+Experiment 6 addresses Experiment 3’s pre-adaptation lead. Each of the six fixed parents ran three paired repetitions. Both arms inherited the same nine fresh offspring, three per representation, and started from the same best search fitness at call 9. They chose the same representation at call 10, then received separate, interleaved Gemini generations through call 30. ERS kept its initial choice. A-ERS updated its UCB scores after each attempt with `c = 0.02`. The study used 162 shared requests and 378 continuation requests per arm.
+
+A-ERS led on final held-out fitness for 11 of 18 pairs and five of six parents after averaging repetitions. The held-out interval barely cleared zero. The secondary post-probe search gain favored A-ERS by +0.01687, with a 95% interval of [−0.00001, +0.03746]. This supports adaptation on the tested fixed parents and leaves performance in multigenerational search open.
+
+The downloadable archives below cover Experiments 1–5. Experiment 6’s runner and completed journal are in the research workspace at `examples/representation_evolve_paired/` and `results/representation-evolve-paired/fresh-v1/`. From the research workspace root, you can audit the saved statistics and figures without a Gemini key:
+
+```bash
+MPLBACKEND=Agg .venv/bin/python -B -m examples.representation_evolve_paired.runner analyze \
+  --output results/representation-evolve-paired/fresh-v1
+```
 
 ### Paper comparison · 26 circles in a unit square
 
@@ -156,7 +170,7 @@ The vendored OpenEvolve base is **0.4.1** at upstream commit [`4c0fa22`](https:/
 
 - **Minimization.** The 2D solvers have a 64-query budget per landscape. Fitness is `1 / (1 + mean objective at returned points / 4)`. Positive gain is the child's increase above its parent, floored at zero. The search generator seed is 1221, with verification seeds 1201–1202 and solver seeds 61 and 197. Experiment 1 fixtures verify 36 cases per form. Experiments 2–3 score winners on 16 landscapes from seeds 1241–1242. Experiment 4 uses separate seeds 6201–6202. Experiment 1 schedules with seed 58031 and Experiment 2 with seed 261128. Experiment 3’s seeded orders and every interleaved slot are in its frozen protocol and schedule.
 - **Packing.** Fitness is the certified radius sum divided by 2.635. The verifier trims each radius by 10⁻⁹, then checks positive radii, containment, and all 325 non-overlap inequalities. Across two fresh constructor processes, seed 61 must reproduce the ordered layout. Final winners are locked and independently recertified on the same instance.
-- **Interpretation.** Representation affected offspring gains under the tested model. Early probes were unreliable. Experiment 3 had historical controls and a pre-adaptation search lead. Experiment 4 showed no final-fitness advantage. Experiment 5’s intervals crossed zero and it did not reach the published bound. Broader transformation coverage, concurrent controls, more tasks, and rewards tied to final search quality remain open research directions.
+- **Interpretation.** Representation affected offspring gains under the tested model. Early probes were unreliable. Experiment 3 had historical controls and a pre-adaptation search lead. Experiment 4 showed no final-fitness advantage. Experiment 5’s intervals crossed zero and it did not reach the published bound. Experiment 6 added concurrent paired controls and found a held-out advantage for A-ERS on the tested fixed parents. Broader transformation coverage, more tasks, and rewards tied to final search quality remain open research directions.
 
 ## References and acknowledgements
 
