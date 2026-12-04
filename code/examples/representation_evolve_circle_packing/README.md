@@ -22,34 +22,34 @@ A run that never finds a feasible output has no certified radius sum or paper ga
 
 ## Prepare, validate, and run
 
-Run from the repository root on POSIX with the same Python environment as the frozen manifest. NumPy, SciPy, Matplotlib, and OpenEvolve must be installed. The run seals the Python, NumPy, and SciPy versions, platform and architecture, source, configuration and schedule hashes.
+Follow the [root README setup](../../../REPRODUCING.md#install-and-verify-offline), then run these commands from `code/` in the activated environment. Prepare on the machine that will run any fresh live study. NumPy, SciPy, Matplotlib, and OpenEvolve must be installed. The run seals the Python, NumPy, and SciPy versions, platform and architecture, source, configuration and schedule hashes.
 
 ```bash
 export PYTHONHASHSEED=0
 export MPLBACKEND=Agg
 
-.venv/bin/python -B -m unittest examples.representation_evolve_circle_packing.test_experiment
-.venv/bin/python -B -m examples.representation_evolve_circle_packing.runner smoke \
+python -B -m unittest examples.representation_evolve_circle_packing.test_experiment
+python -B -m examples.representation_evolve_circle_packing.runner smoke \
   --output "$(mktemp -d)/packing-offline"
 
-run="$PWD/results/representation-evolve-circle-packing/live"
-.venv/bin/python -B -m examples.representation_evolve_circle_packing.runner prepare --output "$run"
+run="$PWD/../live-runs/packing-$(date +%Y%m%d-%H%M%S)"
+python -B -m examples.representation_evolve_circle_packing.runner prepare --output "$run"
 ```
 
 Only after live authorization, configure `GEMINI_API_KEY` or pass `--api-key-file` pointing to a private file with mode 600.
 
 ```bash
-PYTHONHASHSEED=0 MPLBACKEND=Agg .venv/bin/python -B -u \
+PYTHONHASHSEED=0 MPLBACKEND=Agg python -B -u \
   -m examples.representation_evolve_circle_packing.runner run \
-  --output results/representation-evolve-circle-packing/live \
+  --output "$run" \
   --spend-cutoff-usd 2
 ```
 
-Repeat the exact run command to resume. Check status or rerender the closed run independently.
+Repeat the exact run command to resume. Check status after the runner exits or follow its console output while it runs. Use the root README’s `audit_packing.py` command to review the published run on a different machine.
 
 ```bash
-.venv/bin/python -B -m examples.representation_evolve_circle_packing.runner status --output "$run"
-.venv/bin/python -B -m examples.representation_evolve_circle_packing.runner analyze \
+python -B -m examples.representation_evolve_circle_packing.runner status --output "$run"
+python -B -m examples.representation_evolve_circle_packing.runner analyze \
   --output "$run" --analysis-output "$(mktemp -d)/packing-review"
 ```
 

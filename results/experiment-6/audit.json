@@ -1,0 +1,69 @@
+{
+  "profile": "fresh-shared",
+  "requests": 918,
+  "shared_requests": 162,
+  "paired_runs": 18,
+  "response_ids": 918,
+  "status": {
+    "valid": 856,
+    "invalid": 62
+  },
+  "status_by_phase_arm": {
+    "shared": {
+      "valid": 144,
+      "invalid": 18
+    },
+    "ers": {
+      "valid": 357,
+      "invalid": 21
+    },
+    "aers": {
+      "valid": 355,
+      "invalid": 23
+    }
+  },
+  "tokens": {
+    "prompt_tokens": 722905,
+    "completion_tokens": 1087478,
+    "total_tokens": 1810383
+  },
+  "tokens_by_phase_arm": {
+    "shared": {
+      "prompt_tokens": 128169,
+      "completion_tokens": 194572,
+      "total_tokens": 322741
+    },
+    "ers": {
+      "prompt_tokens": 297360,
+      "completion_tokens": 447665,
+      "total_tokens": 745025
+    },
+    "aers": {
+      "prompt_tokens": 297376,
+      "completion_tokens": 445241,
+      "total_tokens": 742617
+    }
+  },
+  "estimated_usd": "2.9355665",
+  "cost_by_phase_arm": {
+    "shared": "0.5248807",
+    "ers": "1.2083705",
+    "aers": "1.2023153"
+  },
+  "provider_seconds": 2896.508523632132,
+  "wall_seconds": 2948.3641028404236,
+  "identical_call9_and_call10_pairs": 18,
+  "aers_switches": 81,
+  "allocations": {
+    "ers": {
+      "original": 147,
+      "modular": 147,
+      "explicit": 84
+    },
+    "aers": {
+      "original": 141,
+      "explicit": 84,
+      "modular": 153
+    }
+  }
+}

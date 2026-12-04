@@ -12,4 +12,4 @@ Validated on macOS with Python 3.11.18 in a newly installed virtual environment.
 - Crash tests consumed an unconfirmed reservation without replay. They reapplied a saved response without sending it again. The spend-cutoff and quota tests verified both pre-dispatch refusal and preservation of a failed request slot.
 - A separate [full-budget mock](full-budget-mock-audit.json) restarted in a new process after slot 180. It reached 360 unique simulated responses across nine runs and scored all nine locked winners held out. Its token counts, prices, and example fitness values are simulated.
 
-The local protocol is ready for a live pilot pending authorization. The checks cover integration, accounting, and offline reproducibility. The live provider, long-run transform eligibility, and comparative effectiveness remain untested.
+This record describes pre-launch testing. The later completed live Experiment 4 is documented in the [results section](../../../../README.md#results).
